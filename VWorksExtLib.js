@@ -702,6 +702,42 @@ File.prototype.readFile = function () {
 
 // ------------------------------------------------------------------------------
 
+// This method reads a char-separated file (default is a CSV) and returns an array of objects
+// where every object is a line. 
+// Every field is named by default col1 (column 1) to colX (with X being the number of the 
+// right-most column), but an object can be provided for translating these properties to new ones 
+// and removing properties not needed. 
+// For example if an input file includes 4 columns and the "translation" object is: 
+// {col1: "vol", col3: "well"}
+// only two columns will be included in each object (renamed "vol" and "well") in each object, and 
+// all data belonging to "col2" and "col4" will be removed. 
+
+File.prototype.loadDataFile = function (chr, headLines, translate, noPrint) {
+	var chr = chr || ","; // default is CSV
+	var headLines = parseInt(headLines);
+	var content = this.readFile().stripEmptyLines();
+	if (!content) return false;
+	var lines = content.split("\n").slice(headLines); 
+	var outArr = lines.map(function (item) {
+		var obj = item.split(chr).reduce(function (acc, field, idx){
+			var translatedKey = translate ? translate["col"+(idx+1)] : "col"+(idx+1);
+			translatedKey && (acc[translatedKey] = field); 
+			return acc;
+		}, {});
+		return obj;
+	});
+	if (!noPrint) {
+		outArr.forEach(function (item) {
+			var keys = Object.keys(item);
+			var output = keys.map(function (prop) {return prop + ": " + item[prop]});
+			print(output.join(" | "));
+		})
+	}
+	return outArr;
+}
+
+// ------------------------------------------------------------------------------
+
 // This method checks if the file set in the property filename exists. Returns true or false.
 File.prototype.existsFile = function () {
 	if (!this.filename) {print("existsFile: set the filename property first."); return false};
