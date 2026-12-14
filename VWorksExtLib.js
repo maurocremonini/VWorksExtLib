@@ -479,6 +479,23 @@ Array.prototype.unique = function (callback) {
 
 // ------------------------------------------------------------------------------
 
+// Usage:
+// var unique = items.unique(function (a, b) {
+//     return a.barcode === b.barcode;
+// });
+Array.prototype.unique2 = function (equals) {
+    checkIfCallback(equals);
+    return this.reduce(function (unique, candidate) {
+        var exists = unique.some(function (existing) {
+            return equals(existing, candidate);
+        });
+        if (!exists) unique.push(candidate);
+        return unique;
+    }, []);
+};
+
+// ------------------------------------------------------------------------------
+
 // This Array methods scrambles the elements of an array using the Fisher-Yates Shuffle Algorithm.
 // Vanilla version (kept for reference).
 Array.prototype.shuffleVanilla = function () {
